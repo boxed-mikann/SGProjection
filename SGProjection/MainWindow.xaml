@@ -5,8 +5,18 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SGProjection"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="SGProjection - 技術スパイク" Height="450" Width="800">
     <Grid>
-
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
+            <TextBlock Text="Direct2D 3D Transform" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" />
+            <TextBlock Text="既知の四隅へテスト格子を射影し、GPU描画結果を読み戻して位置を検証します。"
+                       TextWrapping="Wrap" Margin="0,0,0,20" />
+            <Button Content="S1: 四隅の射影を検証" Click="RunDirect2DProbe_Click"
+                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
+            <Button Content="S2: SwapChain表示を開く" Click="OpenSwapChainProbe_Click"
+                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
+            <Button Content="S3: ウィンドウキャプチャを検証" Click="OpenWgcProbe_Click"
+                    HorizontalAlignment="Left" Padding="16,8" />
+        </StackPanel>
     </Grid>
 </Window>

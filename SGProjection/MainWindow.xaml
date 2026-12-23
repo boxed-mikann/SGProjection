@@ -16,6 +16,12 @@
             <Button Content="S2: SwapChain表示を開く" Click="OpenSwapChainProbe_Click"
                     HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
             <Button Content="S3: ウィンドウキャプチャを検証" Click="OpenWgcProbe_Click"
+                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
+            <Button Content="S4: 黒線の膨張方向を検証" Click="RunMorphologyProbe_Click"
+                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
+            <Button Content="S5: 4Kから1080pへの縮小線を検証" Click="RunScaleProbe_Click"
+                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
+            <Button Content="S6: D3D/D2Dマルチスレッド安定性を検証" Click="RunStabilityProbe_Click"
                     HorizontalAlignment="Left" Padding="16,8" />
         </StackPanel>
     </Grid>

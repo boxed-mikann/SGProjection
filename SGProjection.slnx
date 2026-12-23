@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="SGProjection.Core.Tests/SGProjection.Core.Tests.csproj" />
+  <Project Path="SGProjection.Core/SGProjection.Core.csproj" />
   <Project Path="SGProjection/SGProjection.csproj" />
 </Solution>

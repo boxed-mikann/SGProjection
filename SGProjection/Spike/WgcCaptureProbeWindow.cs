@@ -136,14 +136,19 @@ internal sealed class WgcWindowCapture : IDisposable
     private static readonly Guid GraphicsCaptureItemIid = new("79C3F95B-31F7-4EC2-A464-632EF5D30760");
     private readonly object _gate = new();
     private readonly ID3D11Device _d3dDevice;
+    private readonly ID3D11DeviceContext _immediateContext;
+    private readonly ID3D11Multithread _multithread;
     private readonly IDirect3DDevice _winrtDevice;
     private readonly GraphicsCaptureItem _item;
+    private ID3D11Texture2D? _stagingTexture;
     private readonly Direct3D11CaptureFramePool _framePool;
     private readonly GraphicsCaptureSession _session;
     private readonly TypedEventHandler<Direct3D11CaptureFramePool, object> _frameArrivedHandler;
     private readonly TypedEventHandler<GraphicsCaptureItem, object> _itemClosedHandler;
     private int _width;
     private int _height;
+    private int _stagingWidth;
+    private int _stagingHeight;
     private long _frameCount;
     private int _recreateCount;
     private int _isClosed;
@@ -151,11 +156,15 @@ internal sealed class WgcWindowCapture : IDisposable
     private bool _disposed;
 
     public nint TargetHandle { get; }
+    public event Action<CaptureFramePixels>? FrameUpdated;
 
     public WgcWindowCapture(nint hwnd)
     {
         TargetHandle = hwnd;
         _d3dDevice = D3D11.D3D11CreateDevice(DriverType.Hardware, DeviceCreationFlags.BgraSupport);
+        _immediateContext = _d3dDevice.ImmediateContext;
+        _multithread = _d3dDevice.QueryInterface<ID3D11Multithread>();
+        _multithread.SetMultithreadProtected(true);
         using var dxgiDevice = _d3dDevice.QueryInterface<IDXGIDevice>();
         _winrtDevice = CreateWinRtDevice(dxgiDevice);
         _item = CreateCaptureItem(hwnd);
@@ -187,6 +196,7 @@ internal sealed class WgcWindowCapture : IDisposable
     {
         try
         {
+            CaptureFramePixels? updatedFrame = null;
             lock (_gate)
             {
                 if (_disposed)
@@ -215,6 +225,12 @@ internal sealed class WgcWindowCapture : IDisposable
                         needsRecreate = true;
                     }
 
+                    var frameUpdated = FrameUpdated;
+                    if (!needsRecreate && frameUpdated is not null)
+                    {
+                        updatedFrame = ReadFramePixels(frame, _width, _height);
+                        needsRecreate = updatedFrame is null;
+                    }
                     Interlocked.Increment(ref _frameCount);
                 }
 
@@ -228,10 +244,67 @@ internal sealed class WgcWindowCapture : IDisposable
                     Interlocked.Increment(ref _recreateCount);
                 }
             }
+
+            if (updatedFrame is not null)
+            {
+                FrameUpdated?.Invoke(updatedFrame);
+            }
         }
         catch (Exception exception)
         {
             Interlocked.CompareExchange(ref _callbackException, exception, null);
+        }
+    }
+
+    private CaptureFramePixels? ReadFramePixels(Direct3D11CaptureFrame frame, int width, int height)
+    {
+        var surfaceAccess = frame.Surface.As<IDirect3DDxgiInterfaceAccess>();
+        var textureIid = new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c");
+        surfaceAccess.GetInterface(ref textureIid, out var texturePointer);
+        using var texture = new ID3D11Texture2D(texturePointer);
+        var textureDescription = texture.Description;
+        var textureWidth = checked((int)textureDescription.Width);
+        var textureHeight = checked((int)textureDescription.Height);
+        if (width > textureWidth || height > textureHeight)
+        {
+            return null;
+        }
+
+        if (_stagingTexture is null || textureWidth != _stagingWidth || textureHeight != _stagingHeight)
+        {
+            _stagingTexture?.Dispose();
+            _stagingTexture = _d3dDevice.CreateTexture2D(new Texture2DDescription(
+                Format.B8G8R8A8_UNorm,
+                (uint)textureWidth,
+                (uint)textureHeight,
+                1,
+                1,
+                BindFlags.None,
+                ResourceUsage.Staging,
+                CpuAccessFlags.Read,
+                1,
+                0,
+                ResourceOptionFlags.None));
+            _stagingWidth = textureWidth;
+            _stagingHeight = textureHeight;
+        }
+
+        _immediateContext.CopyResource(_stagingTexture, texture);
+        var mapped = _immediateContext.Map(_stagingTexture, 0, MapMode.Read, Vortice.Direct3D11.MapFlags.None);
+        try
+        {
+            var stride = checked(width * 4);
+            var pixels = new byte[checked(stride * height)];
+            for (var y = 0; y < height; y++)
+            {
+                Marshal.Copy(IntPtr.Add(mapped.DataPointer, y * checked((int)mapped.RowPitch)), pixels, y * stride, stride);
+            }
+
+            return new CaptureFramePixels(width, height, pixels);
+        }
+        finally
+        {
+            _immediateContext.Unmap(_stagingTexture, 0);
         }
     }
 
@@ -283,13 +356,24 @@ internal sealed class WgcWindowCapture : IDisposable
             _item.Closed -= _itemClosedHandler;
             _session.Dispose();
             _framePool.Dispose();
+            _stagingTexture?.Dispose();
             _winrtDevice.Dispose();
+            _immediateContext.Dispose();
+            _multithread.Dispose();
             _d3dDevice.Dispose();
         }
     }
 
     [DllImport("d3d11.dll", EntryPoint = "CreateDirect3D11DeviceFromDXGIDevice", ExactSpelling = true)]
     private static extern uint CreateDirect3D11DeviceFromDXGIDevice(nint dxgiDevice, out nint graphicsDevice);
+
+    [ComImport]
+    [Guid("A9B3D012-3DF2-4EE3-B8D1-8695F457D3C1")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IDirect3DDxgiInterfaceAccess
+    {
+        void GetInterface(ref Guid iid, out nint resource);
+    }
 
     [ComImport]
     [Guid("3628E81B-3CAC-4C60-B7F4-23CE0E0C3356")]
@@ -302,6 +386,7 @@ internal sealed class WgcWindowCapture : IDisposable
 }
 
 internal readonly record struct CaptureSnapshot(long FrameCount, int Width, int Height, int RecreateCount, bool IsClosed, Exception? CallbackException);
+internal sealed record CaptureFramePixels(int Width, int Height, byte[] Pixels);
 
 internal sealed record WindowChoice(nint Handle, uint ProcessId, string DisplayName);
 

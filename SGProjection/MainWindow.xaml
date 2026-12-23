@@ -22,6 +22,10 @@
             <Button Content="S5: 4Kから1080pへの縮小線を検証" Click="RunScaleProbe_Click"
                     HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
             <Button Content="S6: D3D/D2Dマルチスレッド安定性を検証" Click="RunStabilityProbe_Click"
+                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
+            <Button Content="投影画面を開く" Click="OpenProjectionTest_Click"
+                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
+            <Button Content="M5: 設定・映像処理・投影" Click="OpenSettingsCanvas_Click"
                     HorizontalAlignment="Left" Padding="16,8" />
         </StackPanel>
     </Grid>

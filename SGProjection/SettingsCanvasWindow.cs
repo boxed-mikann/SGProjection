@@ -92,7 +92,7 @@ internal sealed class SettingsCanvasWindow : Window
         _openProjection = openProjection;
         _publishProjectionFrame = publishProjectionFrame;
         _stateChanged = stateChanged;
-        Title = "SGProjection - M5 設定キャンバス";
+        Title = "SGProjection - 設定";
         Width = 1200;
         Height = 720;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -1010,7 +1010,7 @@ internal sealed class SettingsCanvasWindow : Window
         _centerButton.IsEnabled = !_state.Locked;
         _updatingControls = false;
         _zoomText.Text = $"{_zoom * 100:F0}%";
-        Title = $"SGProjection - M6 | C=({_state.Main.Cx:F3},{_state.Main.Cy:F3}) s={_state.Scale:F6} θ={_state.Main.Rotation * 180 / Math.PI:F1}°";
+        Title = $"SGProjection - 設定 | C=({_state.Main.Cx:F3},{_state.Main.Cy:F3}) s={_state.Scale:F6} θ={_state.Main.Rotation * 180 / Math.PI:F1}°";
     }
 
     private void Redraw()

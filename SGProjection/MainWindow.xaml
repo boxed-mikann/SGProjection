@@ -5,28 +5,17 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SGProjection"
         mc:Ignorable="d"
-        Title="SGProjection - 技術スパイク" Height="450" Width="800">
+        Title="SGProjection" Height="320" Width="480"
+        MinHeight="280" MinWidth="420">
     <Grid>
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
-            <TextBlock Text="Direct2D 3D Transform" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" />
-            <TextBlock Text="既知の四隅へテスト格子を射影し、GPU描画結果を読み戻して位置を検証します。"
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="360">
+            <TextBlock Text="SGProjection" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <TextBlock Text="作業ウィンドウを取り込み、矩形と投影位置を設定します。"
                        TextWrapping="Wrap" Margin="0,0,0,20" />
-            <Button Content="S1: 四隅の射影を検証" Click="RunDirect2DProbe_Click"
-                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
-            <Button Content="S2: SwapChain表示を開く" Click="OpenSwapChainProbe_Click"
-                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
-            <Button Content="S3: ウィンドウキャプチャを検証" Click="OpenWgcProbe_Click"
-                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
-            <Button Content="S4: 黒線の膨張方向を検証" Click="RunMorphologyProbe_Click"
-                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
-            <Button Content="S5: 4Kから1080pへの縮小線を検証" Click="RunScaleProbe_Click"
-                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
-            <Button Content="S6: D3D/D2Dマルチスレッド安定性を検証" Click="RunStabilityProbe_Click"
-                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
+            <Button Content="設定画面を開く" Click="OpenSettingsCanvas_Click"
+                    Padding="16,10" Margin="0,0,0,10" />
             <Button Content="投影画面を開く" Click="OpenProjectionTest_Click"
-                    HorizontalAlignment="Left" Padding="16,8" Margin="0,0,0,12" />
-            <Button Content="M5: 設定・映像処理・投影" Click="OpenSettingsCanvas_Click"
-                    HorizontalAlignment="Left" Padding="16,8" />
+                    Padding="16,10" />
         </StackPanel>
     </Grid>
 </Window>

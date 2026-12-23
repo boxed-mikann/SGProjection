@@ -2,7 +2,6 @@
 using System.Windows;
 using System.Windows.Threading;
 using SGProjection.Core.State;
-using SGProjection.Spike;
 
 namespace SGProjection;
 
@@ -24,45 +23,9 @@ public partial class MainWindow : Window
             {
                 MessageBox.Show(this, "保存ファイルを読み込めませんでした。既定値で起動しました。詳細はログを確認してください。", "状態の復元", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
+
+            OpenSettingsCanvas();
         };
-    }
-
-    private void OpenSwapChainProbe_Click(object sender, RoutedEventArgs e)
-    {
-        var probeWindow = new SwapChainProbeWindow { Owner = this };
-        probeWindow.Show();
-    }
-
-    private void OpenWgcProbe_Click(object sender, RoutedEventArgs e)
-    {
-        var probeWindow = new WgcCaptureProbeWindow { Owner = this };
-        probeWindow.Show();
-    }
-
-    private void RunMorphologyProbe_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var result = MorphologyProbe.VerifyBlackLineExpansion();
-            MessageBox.Show(result, "S4 Morphology検証", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception exception)
-        {
-            MessageBox.Show(exception.ToString(), "S4 Morphology検証に失敗", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
-
-    private void RunScaleProbe_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var result = ScaleDownsamplingProbe.Verify4kTo1080P();
-            MessageBox.Show(result, "S5 4K縮小検証", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception exception)
-        {
-            MessageBox.Show(exception.ToString(), "S5 4K縮小検証に失敗", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
     }
 
     private ProjectionTestWindow? _projectionTestWindow;
@@ -132,7 +95,9 @@ public partial class MainWindow : Window
 
     private SettingsCanvasWindow? _settingsCanvasWindow;
 
-    private void OpenSettingsCanvas_Click(object sender, RoutedEventArgs e)
+    private void OpenSettingsCanvas_Click(object sender, RoutedEventArgs e) => OpenSettingsCanvas();
+
+    private void OpenSettingsCanvas()
     {
         if (_settingsCanvasWindow is { IsLoaded: true })
         {
@@ -157,37 +122,4 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void RunStabilityProbe_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var result = await MultithreadStabilityProbe.Verify60SecondsAsync();
-            MessageBox.Show(result, "S6 マルチスレッド安定性検証", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception exception)
-        {
-            MessageBox.Show(exception.ToString(), "S6 マルチスレッド安定性検証に失敗", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
-
-    private void RunDirect2DProbe_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var result = Direct2DTransformProbe.VerifyFourCornerMapping();
-            MessageBox.Show(
-                result,
-                "S1 四隅射影検証",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
-        catch (Exception exception)
-        {
-            MessageBox.Show(
-                exception.Message,
-                "S1 四隅射影検証に失敗しました",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
-        }
-    }
 }
